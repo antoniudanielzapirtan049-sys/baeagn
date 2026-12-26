@@ -328,8 +328,6 @@ int analysis(void)
         s5 best = tree->best;
 	exit_code = best;
     }
-    free(treea);
-    free(treeb);
     return exit_code;
 }
 
