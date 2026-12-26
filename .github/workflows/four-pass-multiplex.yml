@@ -43,15 +43,17 @@ jobs:
         run: bash bin/four-pass-multiplex.sh root-candidates
 
       - name: Save root candidates
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: root-candidates
           path: games/
-          if-no-files-found: error
+          if-no-files-found: warn
 
   opponent-reply:
     name: Search opponent replies for up to four games
     needs: root-candidates
+    if: ${{ !cancelled() && (needs.root-candidates.result == 'success' || needs.root-candidates.result == 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -78,15 +80,17 @@ jobs:
         run: bash bin/four-pass-multiplex.sh opponent-reply
 
       - name: Save opponent reply positions
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: opponent-replies
           path: games/
-          if-no-files-found: error
+          if-no-files-found: warn
 
   our-continuation:
     name: Search continuations for up to four games
     needs: opponent-reply
+    if: ${{ !cancelled() && (needs.opponent-reply.result == 'success' || needs.opponent-reply.result == 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -113,15 +117,17 @@ jobs:
         run: bash bin/four-pass-multiplex.sh our-continuation
 
       - name: Save variation leaves
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: variation-leaves
           path: games/
-          if-no-files-found: error
+          if-no-files-found: warn
 
   compare-leaves:
     name: Compare leaves for up to four games
     needs: our-continuation
+    if: ${{ !cancelled() && (needs.our-continuation.result == 'success' || needs.our-continuation.result == 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
